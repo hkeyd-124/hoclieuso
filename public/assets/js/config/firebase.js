@@ -2,10 +2,10 @@ import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.10
 import { getAuth } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
 const firebaseConfig = {
-  apiKey: "YOUR_FIREBASE_WEB_API_KEY",
-  authDomain: "YOUR_FIREBASE_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_FIREBASE_PROJECT_ID",
-  appId: "YOUR_FIREBASE_WEB_APP_ID",
+  apiKey: "AIzaSyAnG7JCqvV8glRo9vqaeakInc0KhahTc-A",
+  authDomain: "hoclieuso-25952.firebaseapp.com",
+  projectId: "hoclieuso-25952",
+  appId: "1:172787768422:web:af5c40bf2e58a53a10e1a7",
 };
 
 export const isFirebaseConfigured = Object.values(firebaseConfig).every(
