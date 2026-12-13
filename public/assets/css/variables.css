@@ -1,0 +1,18 @@
+/* Biến thiết kế dùng chung — TODO: chốt bảng màu, font, spacing */
+:root {
+  --color-bg: #ffffff;
+  --color-text: #1a1a1a;
+  --color-primary: #0f766e;
+  --color-border: #e5e7eb;
+
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+}

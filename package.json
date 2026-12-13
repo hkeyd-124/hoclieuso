@@ -1,0 +1,18 @@
+{
+  "name": "hoclieuso",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Ứng dụng web lưu trữ học liệu (PDF, hình ảnh, video) — Firebase + Cloudflare R2 + Vercel",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "vercel dev",
+    "test": "node --test tests/unit",
+    "test:integration": "node --test tests/integration",
+    "deploy:rules": "firebase deploy --only firestore:rules,indexes"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}
