@@ -32,15 +32,20 @@ if (yearElement) {
   yearElement.textContent = String(new Date().getFullYear());
 }
 
-const path = window.location.pathname;
-if (path.endsWith("/login.html") || path.endsWith("/register.html")) {
+// Vercel cleanUrls removes ".html" from the browser URL. Normalize paths so
+// both /login and /login.html (and equivalent protected routes) are handled.
+const path = window.location.pathname.replace(/\/+$/, "") || "/";
+const route = path.endsWith(".html") ? path.slice(0, -5) : path;
+
+if (route === "/login" || route === "/register") {
   const { initAuthPage } = await import("./pages/authPage.js");
   initAuthPage();
 } else if (
-  path.endsWith("/dashboard.html") ||
-  path.endsWith("/library.html") ||
-  path.endsWith("/viewer.html") ||
-  path.startsWith("/admin/")
+  route === "/dashboard" ||
+  route === "/library" ||
+  route === "/viewer" ||
+  route === "/admin" ||
+  route.startsWith("/admin/")
 ) {
   const { initProtectedPage } = await import("./pages/protectedPage.js");
   initProtectedPage();
