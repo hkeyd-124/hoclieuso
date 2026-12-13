@@ -1,18 +1,22 @@
-/* Biến thiết kế dùng chung — TODO: chốt bảng màu, font, spacing */
 :root {
-  --color-bg: #ffffff;
-  --color-text: #1a1a1a;
-  --color-primary: #0f766e;
-  --color-border: #e5e7eb;
-
-  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-
+  color-scheme: light;
+  --color-bg: #f7f9fc;
+  --color-surface: #ffffff;
+  --color-text: #17233b;
+  --color-muted: #68758c;
+  --color-primary: #315ee8;
+  --color-primary-dark: #2449c6;
+  --color-accent: #21b99a;
+  --color-border: #e7ebf2;
+  --font-sans: "Be Vietnam Pro", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --container-width: 1160px;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 16px;
   --space-4: 24px;
   --space-5: 32px;
-
-  --radius-sm: 6px;
-  --radius-md: 10px;
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --shadow-soft: 0 18px 55px rgba(31, 54, 105, .09);
 }

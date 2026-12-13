@@ -3,15 +3,162 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Học Liệu Số — Trang chủ</title>
+  <meta name="theme-color" content="#f7f9fc" />
+  <meta name="description" content="Học Liệu Số — thư viện học liệu trực tuyến, giúp học sinh tìm kiếm, xem và học tập với tài liệu được sắp xếp khoa học." />
+  <title>Học Liệu Số — Kho học liệu dành cho bạn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/assets/css/variables.css" />
   <link rel="stylesheet" href="/assets/css/base.css" />
   <link rel="stylesheet" href="/assets/css/layout.css" />
   <link rel="stylesheet" href="/assets/css/components.css" />
 </head>
 <body>
-  <!-- TODO: Trang chủ — giới thiệu, nút Đăng nhập / Đăng ký -->
-  <main id="app"></main>
+  <a class="skip-link" href="#main-content">Bỏ qua điều hướng</a>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="/" aria-label="Học Liệu Số - Trang chủ">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none"><path d="M20 4.5 34 12v16L20 35.5 6 28V12L20 4.5Z" fill="currentColor" opacity=".13"/><path d="M20 7.5 31 13.4v13.2l-11 5.9-11-5.9V13.4l11-5.9Z" stroke="currentColor" stroke-width="2"/><path d="m13.5 16.2 6.5-3.4 6.5 3.4-6.5 3.5-6.5-3.5Z" fill="currentColor"/><path d="M13.5 20.2v5l6.5 3.4 6.5-3.4v-5" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="brand-name">Học Liệu<span>Số</span></span>
+      </a>
+
+      <button class="menu-toggle" type="button" aria-label="Mở menu" aria-expanded="false" aria-controls="primary-nav">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="primary-nav" id="primary-nav" aria-label="Điều hướng chính">
+        <a href="#gioi-thieu">Giới thiệu</a>
+        <a href="#tinh-nang">Tính năng</a>
+        <a href="#cach-hoc">Cách sử dụng</a>
+        <div class="nav-actions">
+          <a class="button button-ghost button-small" href="/login.html">Đăng nhập</a>
+          <a class="button button-primary button-small" href="/register.html">Bắt đầu học <span aria-hidden="true">↗</span></a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="hero-section">
+      <div class="hero-glow hero-glow-one" aria-hidden="true"></div>
+      <div class="hero-glow hero-glow-two" aria-hidden="true"></div>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> Không gian học tập trực tuyến</div>
+          <h1>Mỗi bài học hay<br />bắt đầu từ <span>một nơi.</span></h1>
+          <p class="hero-description">Khám phá kho học liệu được sắp xếp khoa học theo lớp, môn học và từng bài. Học mọi lúc, xem tài liệu dễ dàng trên cả điện thoại lẫn máy tính.</p>
+          <div class="hero-actions">
+            <a class="button button-primary button-large" href="/register.html">Khám phá thư viện <span aria-hidden="true">→</span></a>
+            <a class="button button-outline button-large" href="#gioi-thieu">Tìm hiểu thêm</a>
+          </div>
+          <div class="hero-note">
+            <span class="note-icon" aria-hidden="true">✦</span>
+            <span>Một không gian gọn gàng để bạn tập trung vào việc học.</span>
+          </div>
+        </div>
+
+        <div class="hero-visual" aria-label="Minh họa thư viện học liệu số">
+          <div class="visual-orbit orbit-one"></div>
+          <div class="visual-orbit orbit-two"></div>
+          <div class="visual-card visual-card-main">
+            <div class="visual-card-top"><span class="mini-label">THƯ VIỆN CỦA BẠN</span><span class="status-dot">● Đang sẵn sàng</span></div>
+            <div class="visual-title">Chọn nội dung<br />bạn muốn học</div>
+            <div class="subject-list">
+              <div class="subject-item"><span class="subject-icon subject-blue">∑</span><span><b>Toán học</b><small>Bài học & bài tập</small></span><span class="subject-arrow">↗</span></div>
+              <div class="subject-item"><span class="subject-icon subject-green">⚗</span><span><b>Hóa học</b><small>Lý thuyết & thực hành</small></span><span class="subject-arrow">↗</span></div>
+              <div class="subject-item"><span class="subject-icon subject-orange">文</span><span><b>Ngữ văn</b><small>Tài liệu tham khảo</small></span><span class="subject-arrow">↗</span></div>
+            </div>
+            <div class="visual-progress"><span></span></div>
+            <div class="visual-footer"><span>Học liệu được phân loại rõ ràng</span><span>✦</span></div>
+          </div>
+          <div class="floating-file floating-pdf"><span class="file-icon">PDF</span><span><b>Tài liệu bài học</b><small>Đọc trực tuyến</small></span></div>
+          <div class="floating-file floating-video"><span class="play-icon">▶</span><span><b>Bài giảng video</b><small>Học theo tốc độ riêng</small></span></div>
+          <div class="visual-sparkle sparkle-one">✳</div>
+          <div class="visual-sparkle sparkle-two">✦</div>
+        </div>
+      </div>
+      <div class="container hero-bottom">
+        <span>THIẾT KẾ CHO VIỆC HỌC TẬP</span>
+        <div><span>Học có hệ thống</span><i></i><span>Truy cập linh hoạt</span><i></i><span>Nội dung tập trung</span></div>
+      </div>
+    </section>
+
+    <section class="intro-section section-space" id="gioi-thieu">
+      <div class="container intro-grid">
+        <div>
+          <div class="section-kicker">VỀ HỌC LIỆU SỐ</div>
+          <h2>Đưa tài liệu học tập<br />về đúng <span>nơi cần tìm.</span></h2>
+        </div>
+        <div class="intro-content">
+          <p>Không còn phải tìm kiếm tài liệu rải rác ở nhiều nơi. Học Liệu Số tổ chức nội dung theo từng cấp học, môn học, chương và bài học để bạn dễ dàng tìm thấy kiến thức mình cần.</p>
+          <a class="text-link" href="/register.html">Bắt đầu khám phá <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="features-section section-space" id="tinh-nang">
+      <div class="container">
+        <div class="section-heading">
+          <div><div class="section-kicker">HỌC TẬP THUẬN TIỆN</div><h2>Mọi học liệu, <span>trong tầm tay.</span></h2></div>
+          <p>Tập trung vào trải nghiệm học tập đơn giản, dễ sử dụng và phù hợp với nhiều thiết bị.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card feature-card-highlight">
+            <div class="feature-icon icon-layers" aria-hidden="true">▤</div>
+            <h3>Phân loại khoa học</h3>
+            <p>Tìm nội dung theo lớp, môn học, chương và bài. Cấu trúc rõ ràng giúp tiết kiệm thời gian tìm kiếm.</p>
+            <span class="feature-index">01 / ORGANIZED</span>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon icon-file" aria-hidden="true">▧</div>
+            <h3>Đa dạng học liệu</h3>
+            <p>Tiếp cận tài liệu PDF, hình ảnh, video và các định dạng học tập phổ biến tại cùng một nơi.</p>
+            <span class="feature-index">02 / RESOURCES</span>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon icon-device" aria-hidden="true">▣</div>
+            <h3>Học trên mọi thiết bị</h3>
+            <p>Giao diện thân thiện với điện thoại, máy tính bảng và máy tính để bàn.</p>
+            <span class="feature-index">03 / RESPONSIVE</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="steps-section section-space" id="cach-hoc">
+      <div class="container steps-panel">
+        <div class="steps-heading">
+          <div class="section-kicker">BẮT ĐẦU THẬT DỄ</div>
+          <h2>Ba bước để<br /><span>bắt đầu học.</span></h2>
+          <p>Chỉ cần một tài khoản để truy cập không gian học liệu của bạn.</p>
+          <a class="button button-light button-large" href="/register.html">Tạo tài khoản miễn phí <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="steps-list">
+          <div class="step-item"><span class="step-number">01</span><div><h3>Tạo tài khoản</h3><p>Đăng ký bằng email hoặc tài khoản Google.</p></div><span class="step-symbol">＋</span></div>
+          <div class="step-item"><span class="step-number">02</span><div><h3>Chọn môn học</h3><p>Đi đến lớp, môn, chương và bài bạn đang cần.</p></div><span class="step-symbol">⌕</span></div>
+          <div class="step-item"><span class="step-number">03</span><div><h3>Mở và học</h3><p>Xem trực tuyến hoặc tải tài liệu để sử dụng khi cần.</p></div><span class="step-symbol">↗</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing-section">
+      <div class="container closing-inner">
+        <div><div class="section-kicker">SẴN SÀNG BẮT ĐẦU?</div><h2>Hành trình học tập<br />của bạn bắt đầu <span>từ đây.</span></h2></div>
+        <a class="button button-primary button-large" href="/register.html">Tham gia Học Liệu Số <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a class="brand footer-brand" href="/"><span class="brand-mark" aria-hidden="true">✦</span><span class="brand-name">Học Liệu<span>Số</span></span></a>
+      <p>Không gian học liệu trực tuyến dành cho người học.</p>
+      <span class="copyright">© <span id="current-year"></span> Học Liệu Số</span>
+    </div>
+  </footer>
   <script type="module" src="/assets/js/app.js"></script>
 </body>
 </html>
