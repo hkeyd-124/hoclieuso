@@ -13,6 +13,8 @@
     "test:integration": "node --test tests/integration",
     "deploy:rules": "firebase deploy --only firestore:rules,indexes"
   },
-  "dependencies": {},
+  "dependencies": {
+    "firebase-admin": "^13.0.0"
+  },
   "devDependencies": {}
 }
