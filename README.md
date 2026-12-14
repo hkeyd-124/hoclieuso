@@ -1,16 +1,16 @@
 # hoclieuso
 
-Ứng dụng web lưu trữ học liệu (PDF, hình ảnh, video) — phân loại theo **Lớp → Môn → Chương → Bài**.
+Ứng dụng web lưu trữ và tổ chức học liệu số — phân loại theo **Cấp học → Lớp → Môn → Chương → Bài học (tùy chọn)**.
 
-> Repository đang được triển khai theo từng giai đoạn. Các phần chưa triển khai được ghi rõ trong roadmap/tài liệu tương ứng.
+> Repository được triển khai theo từng giai đoạn. Xem tài liệu schema và rollout trước khi triển khai Firestore production.
 
 ## Kiến trúc
 
-- **Firebase Authentication** — đăng ký email/mật khẩu, Google, xác minh email.
-- **Firestore** — người dùng, cây danh mục, metadata tài liệu.
-- **Firestore Security Rules + Custom Claims** — phân quyền `admin` / `student`.
-- **Cloudflare R2** (bucket private) — lưu file thật.
-- **Vercel API** — cấp Presigned PUT/GET URL sau khi kiểm tra quyền.
+- **Firebase Authentication** — Email/Password, Google, xác minh email.
+- **Firestore** — hồ sơ, cấu trúc giáo dục, metadata học liệu, liên kết nhiều vị trí và dữ liệu kiểm tra.
+- **Firestore Security Rules + Custom Claims** — guest/student đọc theo visibility; Admin được xác thực bằng Custom Claim phía server.
+- **Cloudflare R2** — bucket private, lưu file thực.
+- **Vercel API** — xác thực, quản trị dữ liệu và cấp presigned URL sau khi kiểm tra quyền.
 - **Frontend** — HTML/CSS/JS thuần trong `public/`.
 
 ## Cây thư mục
@@ -18,73 +18,79 @@
 ```
 hoclieuso/
 ├── public/
-│   ├── index.html
-│   ├── login.html
-│   ├── register.html
-│   ├── dashboard.html
-│   ├── library.html
-│   ├── viewer.html
-│   ├── admin/
-│   └── assets/
 ├── src/
 ├── api/
 ├── tests/
 ├── docs/
+│   ├── phase-2-admin-setup.md
+│   ├── firestore-schema.md
+│   └── firestore-rollout.md
+├── firebase.json
 ├── firestore.rules
 ├── firestore.indexes.json
 ├── package.json
-├── vercel.json
-└── README.md
+└── vercel.json
 ```
 
-## Giai đoạn 1 — Firebase Authentication
+## Firestore design
 
-Đã triển khai giao diện và luồng đăng ký/đăng nhập Email + Password, Google popup, xác minh email, gửi lại email xác minh, quên mật khẩu, duy trì phiên Firebase và đăng xuất.
+Schema chính thức nằm tại [docs/firestore-schema.md](docs/firestore-schema.md).
 
-### Cấu hình Firebase Web App
+- Curriculum collections: `education_levels`, `grades`, `subjects`, `chapters`, `lessons`.
+- Content collections: `materials`, `content_placements`.
+- Online assessment collections: `assessments`, `assessment_questions`, `assessment_attempts`.
+- User/system collections: `users`, `_system`, `activity_logs`.
+- Lessons are optional; content can be attached directly to a chapter.
+- One material/assessment can appear in multiple locations through `content_placements`, without duplicating the source record or R2 object.
+- Guests can read published `public` content. Signed-in users can also read published `members` content.
+- Downloadable exams are materials with `type: "exam"`; online exams use the assessment collections.
 
-Mở `public/assets/js/config/firebase.js` và thay các giá trị mẫu bằng cấu hình Web App lấy tại Firebase Console → Project settings → General → Your apps → SDK setup and configuration.
+## Firebase configuration
 
-- `apiKey`: Firebase Web API Key.
-- `authDomain`: thường có dạng `<project-id>.firebaseapp.com`.
-- `projectId`: Firebase Project ID.
-- `appId`: Firebase Web App ID.
+The Firebase deployment configuration points to:
+- `firestore.rules`
+- `firestore.indexes.json`
 
-Đây là cấu hình Firebase Web công khai dành cho trình duyệt, không phải Firebase Admin private key. Tuyệt đối không đặt service account JSON, `FIREBASE_PRIVATE_KEY`, R2 secret hoặc `ADMIN_BOOTSTRAP_SECRET` ở file này.
+Review [docs/firestore-rollout.md](docs/firestore-rollout.md) before deploying. Deploying Rules replaces the current Firebase Console Rules; confirm the target Firebase project and back up existing Rules first.
 
-### Firebase Console checklist
+From a trusted environment with Firebase CLI configured for the intended project:
 
-1. Authentication → Sign-in method: bật Email/Password và Google.
-2. Authentication → Settings → Authorized domains: thêm domain Production của Vercel.
-3. Kiểm tra email template xác minh và đặt lại mật khẩu.
-4. Dùng tài khoản thử nghiệm để kiểm tra đăng ký, xác minh, đăng nhập và đăng xuất.
+```bash
+firebase use <firebase-project-id>
+firebase deploy --only firestore:rules,firestore:indexes
+```
 
-### Hành vi bảo vệ trang
+## Firebase Web App
 
-- `/dashboard.html`, `/library.html`, `/viewer.html`: yêu cầu phiên đăng nhập và email đã xác minh.
-- `/admin/*`: ngoài xác thực còn gọi `GET /api/admin/me` để backend kiểm tra Custom Claim Admin.
-- Người dùng đăng ký thông thường không thể tự cấp quyền Admin.
-- Chưa tạo hồ sơ Firestore trong giai đoạn này; hồ sơ và role sẽ được xử lý ở Giai đoạn 3 bằng backend/Firestore Rules. Không tin role do client gửi.
+Configure `public/assets/js/config/firebase.js` with the public Firebase Web App configuration from Firebase Console → Project settings → General → Your apps.
 
-## Bắt đầu
+Never put Firebase Admin private keys, R2 secrets, or `ADMIN_BOOTSTRAP_SECRET` in frontend code or GitHub.
 
-Frontend sử dụng Firebase modular SDK qua CDN của Google; không cần thêm Firebase Web SDK vào bundle. Backend vẫn sử dụng Firebase Admin SDK.
+## Admin authorization
+
+- Admin authorization uses Firebase Custom Claim `admin: true`, configured `ADMIN_UID` + `ADMIN_EMAIL`, and the singleton `_system/admin` lock.
+- Never trust a client-provided Firestore `role` field for authorization.
+- Firebase Admin SDK bypasses Firestore Rules; every privileged API must enforce authorization itself.
+
+## File storage
+
+- R2 bucket must remain private.
+- Firestore stores `storageKey` / `thumbnailKey`, not public URLs or presigned URLs.
+- Backend checks status and visibility before issuing short-lived presigned download URLs.
+
+## Current scope
+
+This Firestore foundation adds the canonical schema documentation, Rules, index definitions, and Firebase CLI config. It does not yet create Firestore documents, Admin CRUD APIs/UI, R2 upload/download endpoints, or online assessment endpoints.
+
+## Local development
 
 ```bash
 npm install
 npm run dev
 ```
 
-## Các giai đoạn
+Run unit tests:
 
-- Giai đoạn 0: trang chủ và cấu hình deploy nền tảng.
-- Giai đoạn 1: Firebase Authentication. Xem checklist cấu hình ở trên.
-- Giai đoạn 2: nền tảng phân quyền một Admin duy nhất. Xem [hướng dẫn cấu hình](docs/phase-2-admin-setup.md).
-- Giai đoạn 3 trở đi: Firestore nghiệp vụ, R2 và các giao diện.
-
-## Bảo mật
-
-- Không commit `.env.local`, Firebase service account JSON, R2 secret hoặc bất kỳ secret nào.
-- Không dùng trường `role` do trình duyệt gửi làm căn cứ phân quyền.
-- Firebase Admin SDK bỏ qua Firestore Security Rules; mọi API dùng Admin SDK phải tự kiểm tra quyền.
-- `firestore.rules` hiện vẫn deny-all cho đến khi hoàn thành Giai đoạn 3.
+```bash
+npm test
+```
