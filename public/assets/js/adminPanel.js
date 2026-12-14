@@ -45,7 +45,8 @@ export async function renderAdminCategories({user,shell}){
  document.querySelector("#ap-form").addEventListener("submit",async e=>{
   e.preventDefault();const c=type.value,i=collections.indexOf(c),payload={name:document.querySelector("#ap-name").value,code:document.querySelector("#ap-code").value,sortOrder:Number(document.querySelector("#ap-order").value)};
   if(i>=1)payload[["","levelId","gradeId","subjectId","chapterId"][i]]=document.querySelector("#ap-parent").value;
-  if(c==="chapters"||c==="lessons"){payload.gradeId=document.querySelector("#ap-grade").value;if(c==="chapters")payload.levelId=data.grades.find(x=>x.id===payload.gradeId)?.levelId;}
+  if(c==="subjects"){payload.levelId=data.grades.find(x=>x.id===payload.gradeId)?.levelId;}
+  if(c==="chapters"||c==="lessons"){payload.gradeId=document.querySelector("#ap-grade").value;payload.levelId=data.grades.find(x=>x.id===payload.gradeId)?.levelId;}
   if(c==="lessons"){payload.subjectId=document.querySelector("#ap-subject").value;payload.gradeId=data.chapters.find(x=>x.id===payload.chapterId)?.gradeId||payload.gradeId;}
   const msg=document.querySelector("#ap-message");msg.textContent="Đang lưu...";
   try{await api(`/api/admin/categories?collection=${c}`,{method:"POST",body:JSON.stringify(payload)});data[c]=await api(`/api/admin/categories?collection=${c}`);msg.textContent="Đã lưu thành công.";render();setTimeout(()=>dialog.close(),500);e.target.reset();updateParents();}
