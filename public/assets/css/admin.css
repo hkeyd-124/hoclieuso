@@ -130,3 +130,63 @@
 .ap-confirm-dialog .ap-card-head p{line-height:1.6}
 @media(max-width:850px){.ap-category-columns{grid-template-columns:repeat(5,155px)}}
 @media(max-width:600px){.ap-category-head{align-items:center;flex-direction:row}.ap-category-head .workspace-primary-button{width:auto}.ap-category-columns{grid-template-columns:repeat(5,150px)}.ap-category-column{min-height:260px}}
+
+
+/* Admin icon normalization: prevent inline SVGs from inheriting oversized or solid defaults. */
+.workspace-admin .workspace-nav-link > svg,
+.workspace-admin .workspace-logout > svg,
+.workspace-admin .stat-icon > svg,
+.workspace-admin .quick-icon > svg,
+.workspace-admin .empty-icon > svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  max-width: 20px;
+  flex: 0 0 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.workspace-admin .stat-icon > svg,
+.workspace-admin .quick-icon > svg {
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  max-width: 18px;
+  flex-basis: 18px;
+}
+.workspace-admin .workspace-sidebar svg {
+  overflow: visible;
+}
+
+/* Keep the category manager readable and usable at laptop and phone widths. */
+.ap-category-columns {
+  min-width: 0;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+.ap-category-column {
+  min-width: 0;
+}
+.ap-category-item {
+  min-width: 0;
+}
+.ap-category-select {
+  min-height: 38px;
+  font-size: 12px;
+}
+.ap-delete-item {
+  font-size: 18px;
+  line-height: 1;
+}
+.ap-category-select:focus-visible,
+.ap-delete-item:focus-visible {
+  outline: 2px solid #7895d0;
+  outline-offset: 1px;
+}
+@media (max-width: 850px) {
+  .ap-category-columns { grid-template-columns: repeat(5, minmax(155px, 1fr)); }
+}
