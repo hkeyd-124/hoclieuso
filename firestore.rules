@@ -70,7 +70,12 @@ service cloud.firestore {
           resource.data.status == "active"
           && resource.data.contentStatus == "published"
           && (
-            resource.data.visibility == "public"
+            (resource.data.visibility == "public"
+              && (
+                resource.data.contentType != "assessment"
+                || resource.data.allowGuest == true
+                || signedIn()
+              ))
             || (resource.data.visibility == "members" && signedIn())
           )
         );
