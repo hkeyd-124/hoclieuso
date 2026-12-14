@@ -102,3 +102,31 @@
   max-width: 18px;
   flex: 0 0 18px;
 }
+
+
+/* Compact category manager */
+.ap-category-card{margin-top:8px}
+.ap-category-head{padding:16px 18px}
+.ap-category-head p{margin-top:4px}
+.ap-category-columns{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow-x:auto}
+.ap-category-column{min-width:150px;min-height:310px;border-right:1px solid #edf0f5}
+.ap-category-column:last-child{border-right:0}
+.ap-category-column>header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 13px;background:#f8f9fc;border-bottom:1px solid #edf0f5}
+.ap-category-column>header b{color:#46546c;font-size:11px}
+.ap-category-column>header span{min-width:21px;padding:3px 6px;border-radius:20px;background:#eaf0fa;color:#61749a;font-size:9px;text-align:center}
+.ap-category-list{display:grid;gap:5px;padding:9px}
+.ap-category-item{display:flex;align-items:center;gap:3px;padding:3px;border:1px solid #edf0f5;border-radius:8px;background:#fff}
+.ap-category-item.is-selected{border-color:#b9c8e6;background:#f1f5fc}
+.ap-category-select{min-width:0;flex:1;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 6px;border:0;background:transparent;color:#4b5870;text-align:left;font:inherit;font-size:10px;cursor:pointer}
+.ap-category-select span{overflow-wrap:anywhere}
+.ap-category-select small{color:#9ba8bb;font-size:15px}
+.ap-delete-item{width:26px;height:26px;flex:0 0 26px;border:0;border-radius:6px;background:transparent;color:#a0a9b8;font-size:17px;cursor:pointer}
+.ap-delete-item:hover{background:#fff0f0;color:#c94f59}
+.ap-category-item.is-selected .ap-category-select{color:#294476;font-weight:700}
+.ap-danger-button{padding:9px 13px;border:1px solid #f0c9cc;border-radius:8px;background:#fff1f1;color:#b83d49;font:inherit;font-size:10px;font-weight:700;cursor:pointer}
+.ap-danger-button:hover{background:#ffe5e6}
+.ap-confirm-dialog{max-width:440px}
+.ap-confirm-dialog .ap-card-head{align-items:flex-start}
+.ap-confirm-dialog .ap-card-head p{line-height:1.6}
+@media(max-width:850px){.ap-category-columns{grid-template-columns:repeat(5,155px)}}
+@media(max-width:600px){.ap-category-head{align-items:center;flex-direction:row}.ap-category-head .workspace-primary-button{width:auto}.ap-category-columns{grid-template-columns:repeat(5,150px)}.ap-category-column{min-height:260px}}
