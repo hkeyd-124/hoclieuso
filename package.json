@@ -1,20 +1,8 @@
 {
-  "name": "hoclieuso",
-  "version": "0.1.0",
-  "private": true,
-  "description": "Ứng dụng web lưu trữ học liệu (PDF, hình ảnh, video) — Firebase + Cloudflare R2 + Vercel",
-  "type": "module",
-  "engines": {
-    "node": ">=20"
-  },
-  "scripts": {
-    "dev": "vercel dev",
-    "test": "node --test tests/unit",
-    "test:integration": "node --test tests/integration",
-    "deploy:rules": "firebase deploy --only firestore:rules,indexes"
-  },
-  "dependencies": {
-    "firebase-admin": "^13.0.0"
-  },
-  "devDependencies": {}
+  "name":"hoclieuso","version":"0.1.0","private":true,
+  "description":"Ứng dụng web lưu trữ học liệu — Firebase + Cloudflare R2 + Vercel",
+  "type":"module","engines":{"node":">=20"},
+  "scripts":{"dev":"vercel dev","test":"node --test tests/unit","test:integration":"node --test tests/integration","deploy:rules":"firebase deploy --only firestore:rules,indexes"},
+  "dependencies":{"@aws-sdk/client-s3":"^3.850.0","@aws-sdk/s3-request-presigner":"^3.850.0","firebase-admin":"^13.0.0"},
+  "devDependencies":{}
 }
