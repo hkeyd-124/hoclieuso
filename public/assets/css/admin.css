@@ -80,3 +80,25 @@
 .ap-material-row>div{min-width:0;flex:1}.ap-material-row b{display:block;overflow:hidden;color:#46546c;font-size:11px;text-overflow:ellipsis;white-space:nowrap}.ap-material-row small{display:block;margin-top:4px;color:#99a4b5;font-size:9px}
 .ap-published{color:#279775;font-size:9px;font-weight:700;white-space:nowrap}
 @media(max-width:650px){.ap-card-head{align-items:flex-start;flex-direction:column}.ap-card-head .workspace-primary-button{width:100%}.ap-form-grid{grid-template-columns:1fr}.ap-upload-form{padding:14px}.ap-placement{grid-template-columns:repeat(2,minmax(0,1fr))}.ap-placement select{min-width:0}.ap-published{font-size:8px}}
+
+
+/* Keep inline navigation SVGs at icon size inside the admin workspace.
+   The shared base stylesheet intentionally leaves SVG dimensions fluid,
+   so explicitly size the small interface icons here. */
+.workspace-admin .workspace-nav-link > svg,
+.workspace-admin .workspace-logout > svg {
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  max-width: 20px;
+  flex: 0 0 20px;
+}
+
+.workspace-admin .stat-icon > svg,
+.workspace-admin .quick-icon > svg {
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  max-width: 18px;
+  flex: 0 0 18px;
+}
