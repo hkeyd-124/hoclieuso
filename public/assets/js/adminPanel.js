@@ -13,43 +13,67 @@ const select=(id,label,items,placeholder)=>`<label class="ap-field"><span>${labe
 export async function renderAdminCategories({user,shell}){
  const data={}; await Promise.all(collections.map(async c=>data[c]=await api(`/api/admin/categories?collection=${c}`)));
  let selected={};
- const content=`<section class="ap-card"><div class="ap-card-head"><div><h2>Danh mục chương trình học</h2><p>Chọn một cấp để xem các mục con. Bài học có thể bỏ qua.</p></div><button class="workspace-primary-button" id="ap-add">＋ Thêm danh mục</button></div><div class="ap-columns">${collections.map((c,i)=>`<div class="ap-column"><div class="ap-column-title"><b>${i+1}. ${labels[c]}</b><small id="count-${c}">${data[c].length} mục</small></div><div id="list-${c}" class="ap-list"></div></div>`).join("")}</div></section><div class="admin-note"><b>Lưu ý:</b> Danh mục đã được sử dụng nên chuyển sang ngừng hoạt động thay vì xóa cứng.</div><dialog id="ap-dialog" class="ap-dialog"><form id="ap-form"><div class="ap-card-head"><div><h2 id="ap-dialog-title">Thêm danh mục</h2><p>Thông tin sẽ được lưu trực tiếp vào Firestore.</p></div><button type="button" class="ap-close" id="ap-close">×</button></div><label class="ap-field"><span>Loại danh mục</span><select id="ap-type">${collections.map(c=>`<option value="${c}">${labels[c]}</option>`).join("")}</select></label><div id="ap-parent-fields"></div><label class="ap-field"><span>Tên</span><input id="ap-name" required maxlength="200" placeholder="Nhập tên danh mục"></label><label class="ap-field"><span>Mã (không bắt buộc)</span><input id="ap-code" maxlength="80" placeholder="Ví dụ: THCS, TOAN"></label><label class="ap-field"><span>Thứ tự hiển thị</span><input id="ap-order" type="number" value="0"></label><div class="ap-actions"><button type="button" class="ap-secondary" id="ap-cancel">Hủy</button><button class="workspace-primary-button" type="submit">Lưu danh mục</button></div><p id="ap-message" class="ap-message"></p></form></dialog>`;
- shell({admin:true,active:"categories",title:"Cấu trúc học tập",subtitle:"Quản lý cấp học, lớp, môn, chương và bài học trực tiếp.",user,content});
+ const content=`<section class="ap-card ap-category-card">
+  <div class="ap-card-head ap-category-head"><div><h2>Cấu trúc học tập</h2><p>Chọn danh mục để xem cấp bên dưới. Bài học là tùy chọn.</p></div><button class="workspace-primary-button" id="ap-add">＋ Thêm</button></div>
+  <div class="ap-category-columns">${collections.map((c,i)=>`<section class="ap-category-column"><header><b>${labels[c]}</b><span id="count-${c}">0</span></header><div id="list-${c}" class="ap-category-list"></div></section>`).join("")}</div>
+ </section>
+ <dialog id="ap-dialog" class="ap-dialog"><form id="ap-form"><div class="ap-card-head"><div><h2>Thêm danh mục</h2><p>Thông tin được lưu trực tiếp vào hệ thống.</p></div><button type="button" class="ap-close" id="ap-close" aria-label="Đóng">×</button></div>
+ <label class="ap-field"><span>Loại danh mục</span><select id="ap-type">${collections.map(c=>`<option value="${c}">${labels[c]}</option>`).join("")}</select></label>
+ <div id="ap-parent-fields"></div>
+ <label class="ap-field"><span>Tên danh mục</span><input id="ap-name" required maxlength="200" placeholder="Nhập tên"></label>
+ <label class="ap-field"><span>Thứ tự hiển thị <small>(không bắt buộc)</small></span><input id="ap-order" type="number" value="0"></label>
+ <div class="ap-actions"><button type="button" class="ap-secondary" id="ap-cancel">Hủy</button><button class="workspace-primary-button" type="submit">Lưu</button></div><p id="ap-message" class="ap-message" role="status"></p></form></dialog>
+ <dialog id="ap-delete-dialog" class="ap-dialog ap-confirm-dialog"><form method="dialog"><div class="ap-card-head"><div><h2>Xóa danh mục?</h2><p id="ap-delete-copy">Thao tác này không thể hoàn tác.</p></div><button class="ap-close" aria-label="Đóng">×</button></div><div class="ap-actions"><button class="ap-secondary" value="cancel">Hủy</button><button class="ap-danger-button" id="ap-confirm-delete" value="confirm">Xóa danh mục</button></div><p id="ap-delete-message" class="ap-message" role="status"></p></form></dialog>`;
+ shell({admin:true,active:"categories",title:"Cấu trúc học tập",subtitle:"Quản lý các danh mục lớp học và môn học.",user,content});
  const render=()=>{
   collections.forEach((c,i)=>{
    const host=document.querySelector(`#list-${c}`),arr=data[c].filter(x=>x.status==="active").filter(x=>{
     if(i===0)return true;
     const parentKey=["","levelId","gradeId","subjectId","chapterId"][i];return x[parentKey]===selected[collections[i-1]];
    });
-   document.querySelector(`#count-${c}`).textContent=`${arr.length} mục`;
-   host.innerHTML=arr.length?arr.map(x=>`<button class="ap-item ${selected[c]===x.id?"is-selected":""}" data-col="${c}" data-id="${esc(x.id)}"><span>${esc(x.name)}</span><small>›</small></button>`).join(""):`<div class="ap-empty">${i===0?"Chưa có dữ liệu":"Chọn mục ở cột trước hoặc thêm mới"}</div>`;
+   document.querySelector(`#count-${c}`).textContent=arr.length;
+   host.innerHTML=arr.length?arr.map(x=>`<div class="ap-category-item ${selected[c]===x.id?"is-selected":""}">
+    <button type="button" class="ap-category-select" data-col="${c}" data-id="${esc(x.id)}"><span>${esc(x.name)}</span><small>›</small></button>
+    <button type="button" class="ap-delete-item" data-delete-col="${c}" data-delete-id="${esc(x.id)}" data-delete-name="${esc(x.name)}" aria-label="Xóa ${esc(x.name)}" title="Xóa danh mục">×</button>
+   </div>`).join(""):`<div class="ap-empty">${i===0?"Chưa có danh mục":"Chọn mục ở cột trước"}</div>`;
   });
-  document.querySelectorAll(".ap-item").forEach(el=>el.addEventListener("click",()=>{const idx=collections.indexOf(el.dataset.col);selected[el.dataset.col]=el.dataset.id;collections.slice(idx+1).forEach(c=>delete selected[c]);render();}));
  };
  render();
+ document.querySelectorAll(".ap-category-select").forEach(el=>el.addEventListener("click",()=>{
+  const idx=collections.indexOf(el.dataset.col);selected[el.dataset.col]=el.dataset.id;collections.slice(idx+1).forEach(c=>delete selected[c]);render();
+ }));
  const dialog=document.querySelector("#ap-dialog"),type=document.querySelector("#ap-type"),parents=document.querySelector("#ap-parent-fields");
  const updateParents=()=>{
   const c=type.value,i=collections.indexOf(c),parts=[];
   if(i>=1){const p=collections[i-1],arr=data[p].filter(x=>x.status==="active");parts.push(select("ap-parent",labels[p],arr,"Chọn "+labels[p].toLowerCase()));}
-  if(c==="chapters"||c==="lessons"){
-   const grades=data.grades.filter(x=>x.status==="active");parts.push(select("ap-grade","Lớp",grades,"Chọn lớp"));
-  }
+  if(c==="chapters"||c==="lessons")parts.push(select("ap-grade","Lớp",data.grades.filter(x=>x.status==="active"),"Chọn lớp"));
   if(c==="lessons")parts.push(select("ap-subject","Môn học",data.subjects.filter(x=>x.status==="active"),"Chọn môn"));
   parents.innerHTML=parts.join("");
   if(i>=1&&selected[collections[i-1]])document.querySelector("#ap-parent").value=selected[collections[i-1]];
-  if(c==="chapters"||c==="lessons")document.querySelector("#ap-grade").addEventListener("change",()=>{});
  };
  type.addEventListener("change",updateParents);updateParents();
- document.querySelector("#ap-add").addEventListener("click",()=>{dialog.showModal();});
+ document.querySelector("#ap-add").addEventListener("click",()=>dialog.showModal());
  ["ap-close","ap-cancel"].forEach(id=>document.querySelector("#"+id).addEventListener("click",()=>dialog.close()));
  document.querySelector("#ap-form").addEventListener("submit",async e=>{
-  e.preventDefault();const c=type.value,i=collections.indexOf(c),payload={name:document.querySelector("#ap-name").value,code:document.querySelector("#ap-code").value,sortOrder:Number(document.querySelector("#ap-order").value)};
+  e.preventDefault();const c=type.value,i=collections.indexOf(c),payload={name:document.querySelector("#ap-name").value,sortOrder:Number(document.querySelector("#ap-order").value)||0};
   if(i>=1)payload[["","levelId","gradeId","subjectId","chapterId"][i]]=document.querySelector("#ap-parent").value;
-  if(c==="subjects"){payload.levelId=data.grades.find(x=>x.id===payload.gradeId)?.levelId;}
+  if(c==="subjects")payload.levelId=data.grades.find(x=>x.id===payload.gradeId)?.levelId;
   if(c==="chapters"||c==="lessons"){payload.gradeId=document.querySelector("#ap-grade").value;payload.levelId=data.grades.find(x=>x.id===payload.gradeId)?.levelId;}
   if(c==="lessons"){payload.subjectId=document.querySelector("#ap-subject").value;payload.gradeId=data.chapters.find(x=>x.id===payload.chapterId)?.gradeId||payload.gradeId;}
   const msg=document.querySelector("#ap-message");msg.textContent="Đang lưu...";
-  try{await api(`/api/admin/categories?collection=${c}`,{method:"POST",body:JSON.stringify(payload)});data[c]=await api(`/api/admin/categories?collection=${c}`);msg.textContent="Đã lưu thành công.";render();setTimeout(()=>dialog.close(),500);e.target.reset();updateParents();}
+  try{await api(`/api/admin/categories?collection=${c}`,{method:"POST",body:JSON.stringify(payload)});data[c]=await api(`/api/admin/categories?collection=${c}`);render();dialog.close();e.target.reset();updateParents();}
+  catch(err){msg.textContent=err.message;}
+ });
+ const deleteDialog=document.querySelector("#ap-delete-dialog");let pendingDelete=null;
+ document.querySelectorAll(".ap-delete-item").forEach(el=>el.addEventListener("click",()=>{
+  pendingDelete={collection:el.dataset.deleteCol,id:el.dataset.deleteId,name:el.dataset.deleteName};
+  document.querySelector("#ap-delete-copy").textContent=`Bạn có chắc muốn xóa "${pendingDelete.name}"? Chỉ xóa được khi danh mục chưa có mục con hoặc học liệu liên kết.`;
+  document.querySelector("#ap-delete-message").textContent="";deleteDialog.showModal();
+ }));
+ document.querySelector("#ap-confirm-delete").addEventListener("click",async e=>{
+  e.preventDefault();if(!pendingDelete)return;
+  const msg=document.querySelector("#ap-delete-message");msg.textContent="Đang kiểm tra và xóa...";
+  try{await api(`/api/admin/categories?collection=${pendingDelete.collection}`,{method:"DELETE",body:JSON.stringify({id:pendingDelete.id})});data[pendingDelete.collection]=await api(`/api/admin/categories?collection=${pendingDelete.collection}`);delete selected[pendingDelete.collection];const idx=collections.indexOf(pendingDelete.collection);collections.slice(idx+1).forEach(c=>delete selected[c]);render();deleteDialog.close();pendingDelete=null;}
   catch(err){msg.textContent=err.message;}
  });
 }
