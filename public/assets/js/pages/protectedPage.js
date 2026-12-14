@@ -2,10 +2,10 @@ import { isFirebaseConfigured } from "../config/firebase.js";
 import { observeAuth, logout, getCurrentIdToken } from "../services/authService.js";
 
 const app = document.querySelector("#app");
-const path = location.pathname.replace(/\\/+$/, "") || "/";
+const path = location.pathname.replace(/\/+$/, "") || "/";
 const isAdminPage = path === "/admin" || path.startsWith("/admin/");
 const isPublicPage = path === "/library" || path === "/viewer";
-const pageKey = path.replace(/\\.html$/, "").split("/").filter(Boolean).at(-1) || "dashboard";
+const pageKey = path.replace(/\.html$/, "").split("/").filter(Boolean).at(-1) || "dashboard";
 let authListenerStarted = false;
 
 const icon = {
