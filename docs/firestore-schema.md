@@ -149,6 +149,7 @@ One document represents one location where a material or assessment is displayed
   status: "active",
   contentStatus: "published",
   visibility: "public",
+  allowGuest: true, // required for assessment placements; ignored for materials
   createdAt: serverTimestamp(),
   createdBy: "ADMIN_UID"
 }
@@ -160,7 +161,8 @@ Rules:
 - Removing a placement does not delete the parent content.
 - Backend validates that referenced curriculum documents exist and belong to the same hierarchy.
 - Backend prevents duplicate placements for the same content and exact location; Firestore has no native unique constraint.
-- Backend mirrors `contentStatus` and `visibility` from the parent. On unpublish/archive, update or deactivate every placement in a controlled server-side operation.
+- Backend mirrors `contentStatus` and `visibility` from the parent. For assessment placements it also mirrors `allowGuest`; a public assessment placement is guest-readable only when `allowGuest == true`.
+- On unpublish/archive or visibility changes, update or deactivate every placement in a controlled server-side operation.
 - `lessonId` is either a valid lesson under `chapterId`, or explicit `null`.
 
 ## Online assessments
