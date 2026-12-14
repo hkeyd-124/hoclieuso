@@ -18,7 +18,20 @@ export default async function handler(req,res){
    const input=req.body||{}, name=str(input.name);
    if(!name)return res.status(400).json({ok:false,error:{code:"NAME_REQUIRED",message:"Vui lòng nhập tên."}});
    const p=parent[col];
-   if(p){const id=str(input[p[1]]),snap=await db.collection(p[0]).doc(id).get();if(!snap.exists||snap.data().status!=="active")return res.status(400).json({ok:false,error:{code:"INVALID_PARENT",message:"Vui lòng chọn danh mục cha đang hoạt động."}});}
+   let parentData=null;
+  if(p){const id=str(input[p[1]]),snap=await db.collection(p[0]).doc(id).get();if(!snap.exists||snap.data().status!=="active")return res.status(400).json({ok:false,error:{code:"INVALID_PARENT",message:"Vui lòng chọn danh mục cha đang hoạt động."}});parentData=snap.data();}
+  if(col==="subjects"){
+   const grade=await db.collection("grades").doc(str(input.gradeId)).get();
+   if(!grade.exists||grade.data().levelId!==str(input.levelId))return res.status(400).json({ok:false,error:{code:"INVALID_HIERARCHY",message:"Môn học phải thuộc đúng cấp học và lớp."}});
+  }
+  if(col==="chapters"){
+   const grade=await db.collection("grades").doc(str(input.gradeId)).get();
+   if(!grade.exists||parentData.gradeId!==str(input.gradeId)||grade.data().levelId!==str(input.levelId))return res.status(400).json({ok:false,error:{code:"INVALID_HIERARCHY",message:"Chương phải thuộc đúng môn, lớp và cấp học."}});
+  }
+  if(col==="lessons"){
+   const grade=await db.collection("grades").doc(str(input.gradeId)).get();
+   if(!grade.exists||parentData.gradeId!==str(input.gradeId)||parentData.subjectId!==str(input.subjectId)||grade.data().levelId!==str(input.levelId))return res.status(400).json({ok:false,error:{code:"INVALID_HIERARCHY",message:"Bài học phải thuộc đúng chương, môn, lớp và cấp học."}});
+  }
    const id=str(input.id).replace(/[^\w-]/g,"-")||randomUUID();
    const doc={name,status:"active",sortOrder:Number(input.sortOrder)||0,createdAt:FieldValue.serverTimestamp(),updatedAt:FieldValue.serverTimestamp()};
    for(const k of ["code","description","icon","levelId","gradeId","subjectId","chapterId"])if(str(input[k]))doc[k]=str(input[k]);
