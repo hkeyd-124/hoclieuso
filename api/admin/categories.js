@@ -1,0 +1,40 @@
+import { randomUUID } from "node:crypto";
+import { getFirestore, FieldValue } from "../../src/infrastructure/firebase/admin.js";
+import { requireAdmin } from "../_lib/middleware/requireAdmin.js";
+const allowed=["education_levels","grades","subjects","chapters","lessons"];
+const parent={grades:["education_levels","levelId"],subjects:["grades","gradeId"],chapters:["subjects","subjectId"],lessons:["chapters","chapterId"]};
+const str=v=>typeof v==="string"?v.trim().slice(0,300):"";
+export default async function handler(req,res){
+ try{
+  await requireAdmin(req);
+  const col=str(req.query.collection);
+  if(!allowed.includes(col))return res.status(400).json({ok:false,error:{code:"INVALID_COLLECTION",message:"Danh mục không hợp lệ."}});
+  const db=getFirestore();
+  if(req.method==="GET"){
+   const snap=await db.collection(col).orderBy("sortOrder","asc").limit(500).get();
+   return res.status(200).json({ok:true,data:snap.docs.map(d=>({id:d.id,...d.data()}))});
+  }
+  if(req.method==="POST"){
+   const input=req.body||{}, name=str(input.name);
+   if(!name)return res.status(400).json({ok:false,error:{code:"NAME_REQUIRED",message:"Vui lòng nhập tên."}});
+   const p=parent[col];
+   if(p){const id=str(input[p[1]]),snap=await db.collection(p[0]).doc(id).get();if(!snap.exists||snap.data().status!=="active")return res.status(400).json({ok:false,error:{code:"INVALID_PARENT",message:"Vui lòng chọn danh mục cha đang hoạt động."}});}
+   const id=str(input.id).replace(/[^\w-]/g,"-")||randomUUID();
+   const doc={name,status:"active",sortOrder:Number(input.sortOrder)||0,createdAt:FieldValue.serverTimestamp(),updatedAt:FieldValue.serverTimestamp()};
+   for(const k of ["code","description","icon","levelId","gradeId","subjectId","chapterId"])if(str(input[k]))doc[k]=str(input[k]);
+   if(col==="grades")doc.gradeNumber=Number(input.gradeNumber)||0;
+   await db.collection(col).doc(id).create(doc);
+   return res.status(201).json({ok:true,data:{id}});
+  }
+  if(req.method==="PATCH"){
+   const id=str(req.body?.id), patch={updatedAt:FieldValue.serverTimestamp()};
+   if(!id)return res.status(400).json({ok:false,error:{code:"ID_REQUIRED",message:"Thiếu ID."}});
+   if(["active","archived"].includes(req.body.status))patch.status=req.body.status;
+   if(req.body.name!==undefined)patch.name=str(req.body.name);
+   if(req.body.sortOrder!==undefined)patch.sortOrder=Number(req.body.sortOrder)||0;
+   await db.collection(col).doc(id).update(patch);
+   return res.status(200).json({ok:true,data:{id}});
+  }
+  return res.status(405).json({ok:false,error:{code:"METHOD_NOT_ALLOWED",message:"Không hỗ trợ phương thức này."}});
+ }catch(e){return res.status(e.statusCode||500).json({ok:false,error:{code:e.code||"SERVER_ERROR",message:e.statusCode?e.message:"Không thể xử lý danh mục."}});}
+}
