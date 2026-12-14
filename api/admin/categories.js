@@ -39,6 +39,23 @@ export default async function handler(req,res){
    await db.collection(col).doc(id).create(doc);
    return res.status(201).json({ok:true,data:{id}});
   }
+  if(req.method==="DELETE"){
+   const id=str(req.body?.id);
+   if(!id)return res.status(400).json({ok:false,error:{code:"ID_REQUIRED",message:"Thiếu ID danh mục."}});
+   const ref=db.collection(col).doc(id),current=await ref.get();
+   if(!current.exists)return res.status(404).json({ok:false,error:{code:"NOT_FOUND",message:"Không tìm thấy danh mục."}});
+   const childCollection={education_levels:"grades",grades:"subjects",subjects:"chapters",chapters:"lessons"}[col];
+   if(childCollection){
+    const childField={education_levels:"levelId",grades:"gradeId",subjects:"subjectId",chapters:"chapterId"}[col];
+    const children=await db.collection(childCollection).where(childField,"==",id).limit(1).get();
+    if(!children.empty)return res.status(409).json({ok:false,error:{code:"CATEGORY_HAS_CHILDREN",message:"Không thể xóa vì danh mục này vẫn còn danh mục con. Hãy xóa hoặc chuyển các mục con trước."}});
+   }
+   const placementField={education_levels:"levelId",grades:"gradeId",subjects:"subjectId",chapters:"chapterId",lessons:"lessonId"}[col];
+   const placements=await db.collection("content_placements").where(placementField,"==",id).limit(1).get();
+   if(!placements.empty)return res.status(409).json({ok:false,error:{code:"CATEGORY_IN_USE",message:"Không thể xóa vì danh mục đang được học liệu sử dụng. Hãy gỡ liên kết học liệu trước."}});
+   await ref.delete();
+   return res.status(200).json({ok:true,data:{id,deleted:true}});
+  }
   if(req.method==="PATCH"){
    const id=str(req.body?.id), patch={updatedAt:FieldValue.serverTimestamp()};
    if(!id)return res.status(400).json({ok:false,error:{code:"ID_REQUIRED",message:"Thiếu ID."}});
