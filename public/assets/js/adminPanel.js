@@ -39,9 +39,6 @@ export async function renderAdminCategories({user,shell}){
   });
  };
  render();
- document.querySelectorAll(".ap-category-select").forEach(el=>el.addEventListener("click",()=>{
-  const idx=collections.indexOf(el.dataset.col);selected[el.dataset.col]=el.dataset.id;collections.slice(idx+1).forEach(c=>delete selected[c]);render();
- }));
  const dialog=document.querySelector("#ap-dialog"),type=document.querySelector("#ap-type"),parents=document.querySelector("#ap-parent-fields");
  const updateParents=()=>{
   const c=type.value,i=collections.indexOf(c),parts=[];
@@ -65,11 +62,25 @@ export async function renderAdminCategories({user,shell}){
   catch(err){msg.textContent=err.message;}
  });
  const deleteDialog=document.querySelector("#ap-delete-dialog");let pendingDelete=null;
- document.querySelectorAll(".ap-delete-item").forEach(el=>el.addEventListener("click",()=>{
-  pendingDelete={collection:el.dataset.deleteCol,id:el.dataset.deleteId,name:el.dataset.deleteName};
-  document.querySelector("#ap-delete-copy").textContent=`Bạn có chắc muốn xóa "${pendingDelete.name}"? Chỉ xóa được khi danh mục chưa có mục con hoặc học liệu liên kết.`;
-  document.querySelector("#ap-delete-message").textContent="";deleteDialog.showModal();
- }));
+ // Delegate clicks from the stable column container. The cards are rebuilt by render(),
+ // so listeners attached to individual buttons would disappear after the first selection.
+ document.querySelector(".ap-category-columns").addEventListener("click",event=>{
+  const selectButton=event.target.closest(".ap-category-select");
+  if(selectButton){
+   const idx=collections.indexOf(selectButton.dataset.col);
+   selected[selectButton.dataset.col]=selectButton.dataset.id;
+   collections.slice(idx+1).forEach(c=>delete selected[c]);
+   render();
+   return;
+  }
+  const deleteButton=event.target.closest(".ap-delete-item");
+  if(deleteButton){
+   pendingDelete={collection:deleteButton.dataset.deleteCol,id:deleteButton.dataset.deleteId,name:deleteButton.dataset.deleteName};
+   document.querySelector("#ap-delete-copy").textContent=`Bạn có chắc muốn xóa "${pendingDelete.name}"? Chỉ xóa được khi danh mục chưa có mục con hoặc học liệu liên kết.`;
+   document.querySelector("#ap-delete-message").textContent="";
+   deleteDialog.showModal();
+  }
+ });
  document.querySelector("#ap-confirm-delete").addEventListener("click",async e=>{
   e.preventDefault();if(!pendingDelete)return;
   const msg=document.querySelector("#ap-delete-message");msg.textContent="Đang kiểm tra và xóa...";
