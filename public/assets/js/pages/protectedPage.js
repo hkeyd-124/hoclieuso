@@ -1,5 +1,6 @@
 import { isFirebaseConfigured } from "../config/firebase.js";
 import { observeAuth, logout, getCurrentIdToken } from "../services/authService.js";
+import { renderAdminCategories, renderAdminMaterials } from "../adminPanel.js";
 
 const app = document.querySelector("#app");
 const path = location.pathname.replace(/\/+$/, "") || "/";
@@ -245,8 +246,8 @@ export function initProtectedPage() {
           renderMessage("Không có quyền truy cập", "Tài khoản hiện tại chưa được xác nhận là Admin.", true);
           return;
         }
-        if (pageKey === "categories") adminCategories(user);
-        else if (pageKey === "materials") adminMaterials(user);
+        if (pageKey === "categories") await renderAdminCategories({ user, shell });
+        else if (pageKey === "materials") await renderAdminMaterials({ user, shell });
         else if (pageKey === "users") adminUsers(user);
         else adminDashboard(user);
       } catch {
