@@ -118,7 +118,17 @@ function viewerPage(user) {
       const body=await response.json().catch(()=>({}));
       if(!response.ok||!body.ok)throw new Error(body.error?.message||"Không thể mở học liệu.");
       const m=body.data.material,url=body.data.url;title.textContent=m.title;description.textContent=m.description||m.fileName;
-      download.href=`/api/materials/view?id=${encodeURIComponent(id)}&mode=download`;download.textContent="Tải xuống";download.hidden=false;
+      download.href="#";download.textContent="Tải xuống";download.hidden=false;
+      download.addEventListener("click",async event=>{
+        event.preventDefault();
+        try{
+          const headers={};if(user){const token=await getCurrentIdToken();headers.Authorization=`Bearer ${token}`;}
+          const result=await fetch(`/api/materials/view?id=${encodeURIComponent(id)}&mode=download`,{headers});
+          const payload=await result.json().catch(()=>({}));
+          if(!result.ok||!payload.ok)throw new Error(payload.error?.message||"Không thể tải tệp.");
+          location.href=payload.data.url;
+        }catch(err){error.textContent=err.message;}
+      });
       const type=m.mimeType||"";
       if(type==="application/pdf")content.innerHTML=`<iframe class="viewer-frame" title="${escapeHtml(m.title)}" src="${url}"></iframe>`;
       else if(type.startsWith("image/")&&!type.includes("svg"))content.innerHTML=`<img class="viewer-image" alt="${escapeHtml(m.title)}" src="${url}">`;
