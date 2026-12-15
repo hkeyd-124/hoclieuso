@@ -97,14 +97,36 @@ function studentDashboard(user) { return renderStudentDashboard({ user, shell })
 function libraryPage(user) { return renderStudentLibrary({ user, shell }); }
 
 function viewerPage(user) {
+  const id = new URLSearchParams(location.search).get("id") || "";
   shell({
     active: "library", title: "Xem học liệu",
-    subtitle: "Không gian xem tài liệu trực tuyến.",
+    subtitle: "Tệp được truy cập qua đường dẫn tạm thời sau khi máy chủ xác minh quyền.",
     user, guest: !user,
-    content: `<section class="viewer-placeholder"><div class="viewer-toolbar"><span>CHẾ ĐỘ XEM TRỰC TUYẾN</span><span>PDF · HÌNH ẢNH · VIDEO</span></div><div class="workspace-empty"><span class="empty-icon">▤</span><h3>Chưa chọn học liệu</h3><p>Mở một tài liệu từ thư viện để xem nội dung tại đây. Đường dẫn xem sẽ được cấp sau khi máy chủ kiểm tra quyền truy cập.</p><a class="workspace-primary-button" href="/library">Quay lại thư viện</a></div></section>`
+    content: `
+      <section class="viewer-shell">
+        <div class="viewer-heading"><div><span class="viewer-kicker">HỌC LIỆU SỐ</span><h2 id="viewer-title">Đang tải học liệu…</h2><p id="viewer-description">Đang kiểm tra quyền truy cập.</p></div><div class="viewer-actions"><a id="viewer-download" class="ap-secondary" hidden>Tải xuống</a><a class="text-link" href="/library">← Thư viện</a></div></div>
+        <div id="viewer-content" class="viewer-content"><div class="workspace-empty"><span class="empty-icon">▤</span><h3>Đang tải tệp</h3><p>Vui lòng chờ trong giây lát.</p></div></div>
+        <p id="viewer-error" class="viewer-error" role="alert"></p>
+      </section>`
   });
+  const title=document.querySelector("#viewer-title"),description=document.querySelector("#viewer-description"),content=document.querySelector("#viewer-content"),download=document.querySelector("#viewer-download"),error=document.querySelector("#viewer-error");
+  if(!id){title.textContent="Chưa chọn học liệu";content.innerHTML='<div class="workspace-empty"><h3>Thiếu mã học liệu</h3><p>Hãy mở tài liệu từ thư viện.</p><a class="workspace-primary-button" href="/library">Quay lại thư viện</a></div>';return;}
+  (async()=>{
+    try{
+      const headers={};if(user){const token=await getCurrentIdToken();headers.Authorization=`Bearer ${token}`;}
+      const response=await fetch(`/api/materials/view?id=${encodeURIComponent(id)}`,{headers});
+      const body=await response.json().catch(()=>({}));
+      if(!response.ok||!body.ok)throw new Error(body.error?.message||"Không thể mở học liệu.");
+      const m=body.data.material,url=body.data.url;title.textContent=m.title;description.textContent=m.description||m.fileName;
+      download.href=`/api/materials/view?id=${encodeURIComponent(id)}&mode=download`;download.textContent="Tải xuống";download.hidden=false;
+      const type=m.mimeType||"";
+      if(type==="application/pdf")content.innerHTML=`<iframe class="viewer-frame" title="${escapeHtml(m.title)}" src="${url}"></iframe>`;
+      else if(type.startsWith("image/")&&!type.includes("svg"))content.innerHTML=`<img class="viewer-image" alt="${escapeHtml(m.title)}" src="${url}">`;
+      else if(type.startsWith("video/"))content.innerHTML=`<video class="viewer-video" controls playsinline src="${url}">Trình duyệt không hỗ trợ video.</video>`;
+      else content.innerHTML='<div class="workspace-empty"><span class="empty-icon">⇩</span><h3>Tệp sẵn sàng</h3><p>Định dạng này chưa hỗ trợ xem trực tiếp. Bạn có thể tải tệp xuống.</p></div>';
+    }catch(e){title.textContent="Không thể mở học liệu";error.textContent=e.message;content.innerHTML='<div class="workspace-empty"><h3>Không có quyền truy cập hoặc tệp không tồn tại</h3><p>Hãy quay lại thư viện hoặc đăng nhập nếu học liệu yêu cầu tài khoản.</p><a class="workspace-primary-button" href="/library">Quay lại thư viện</a></div>';}
+  })();
 }
-
 function adminDashboard(user) {
   shell({
     admin: true, active: "index", title: "Tổng quan hệ thống",
