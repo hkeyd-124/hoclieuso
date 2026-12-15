@@ -1,6 +1,7 @@
 import { isFirebaseConfigured } from "../config/firebase.js";
 import { observeAuth, logout, getCurrentIdToken } from "../services/authService.js";
 import { renderAdminCategories, renderAdminMaterials } from "../adminPanel.js";
+import { renderStudentDashboard, renderStudentLibrary } from "../learningCatalog.js";
 
 const app = document.querySelector("#app");
 const path = location.pathname.replace(/\/+$/, "") || "/";
@@ -92,52 +93,8 @@ function shell({ admin = false, active = "dashboard", title, subtitle, user, con
   });
 }
 
-function studentDashboard(user) {
-  shell({
-    active: "dashboard", title: "Tổng quan học tập",
-    subtitle: "Chào mừng bạn quay lại. Cùng khám phá những học liệu mới nhé!",
-    user,
-    content: `
-      <section class="welcome-banner">
-        <div><span class="banner-kicker">MỖI NGÀY MỘT ĐIỀU MỚI</span><h2>Tri thức bắt đầu từ<br><em>một cú nhấp chuột.</em></h2><p>Chọn lớp học và môn học để tìm tài liệu phù hợp với chương trình của bạn.</p><a class="workspace-primary-button" href="/library">Khám phá thư viện <span>→</span></a></div>
-        <div class="banner-art" aria-hidden="true"><div class="art-orbit"></div><div class="art-book">✦<b>HỌC</b><small>LIỆU SỐ</small></div><span class="art-float art-float-one">PDF</span><span class="art-float art-float-two">▶</span></div>
-      </section>
-      <section class="workspace-section">
-        <div class="section-title-row"><div><h2>Khám phá theo chương trình</h2><p>Đi theo cấu trúc học tập để tìm đúng nội dung.</p></div><a class="text-link" href="/library">Xem thư viện <span>→</span></a></div>
-        <div class="learning-path">
-          <div class="path-step"><span class="path-number">01</span><span class="path-icon path-blue">⌂</span><b>Cấp học & lớp</b><small>Chọn đúng cấp học và khối lớp</small></div><span class="path-arrow">→</span>
-          <div class="path-step"><span class="path-number">02</span><span class="path-icon path-green">▤</span><b>Môn học</b><small>Khám phá các môn học</small></div><span class="path-arrow">→</span>
-          <div class="path-step"><span class="path-number">03</span><span class="path-icon path-orange">▦</span><b>Chương & bài</b><small>Đi sâu vào từng nội dung</small></div>
-        </div>
-      </section>
-      <section class="workspace-section">
-        <div class="section-title-row"><div><h2>Học liệu dành cho bạn</h2><p>Tài liệu, hình ảnh, video và đề kiểm tra được sắp xếp tập trung.</p></div></div>
-        <div class="workspace-empty"><span class="empty-icon">▧</span><h3>Thư viện đang được hoàn thiện</h3><p>Khi học liệu được giáo viên xuất bản, nội dung sẽ xuất hiện tại đây.</p><a class="text-link" href="/library">Mở thư viện học liệu →</a></div>
-      </section>`
-  });
-}
-
-function libraryPage(user) {
-  shell({
-    active: "library", title: "Thư viện học liệu",
-    subtitle: "Tìm kiếm và khám phá học liệu theo cấp học, lớp, môn và chương.",
-    user, guest: !user,
-    content: `
-      <section class="library-search-panel">
-        <label class="search-box"><span>⌕</span><input id="library-search" type="search" placeholder="Tìm tên tài liệu, môn học, từ khóa..." /><kbd>⌘ K</kbd></label>
-        <div class="library-filters">
-          <label><span>Cấp học</span><select><option value="">Tất cả cấp học</option><option>Tiểu học</option><option>THCS</option><option>THPT</option></select></label>
-          <label><span>Lớp</span><select><option value="">Tất cả lớp</option></select></label>
-          <label><span>Môn học</span><select><option value="">Tất cả môn</option></select></label>
-          <label><span>Loại học liệu</span><select><option value="">Tất cả loại</option><option>Tài liệu</option><option>Hình ảnh</option><option>Video</option><option>Đề kiểm tra</option></select></label>
-        </div>
-      </section>
-      <section class="workspace-section library-results">
-        <div class="section-title-row"><div><h2>Tất cả học liệu</h2><p>Nội dung công khai có thể xem mà không cần đăng nhập.</p></div><span class="result-count">Đang kết nối dữ liệu</span></div>
-        <div class="workspace-empty"><span class="empty-icon">⌕</span><h3>Chưa có học liệu được xuất bản</h3><p>Học liệu sẽ xuất hiện ở đây sau khi giáo viên thêm vị trí hiển thị và xuất bản.</p>${user ? "" : '<a class="text-link" href="/login">Đăng nhập để có thêm quyền truy cập →</a>'}</div>
-      </section>`
-  });
-}
+function studentDashboard(user) { return renderStudentDashboard({ user, shell }); }
+function libraryPage(user) { return renderStudentLibrary({ user, shell }); }
 
 function viewerPage(user) {
   shell({
