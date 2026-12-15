@@ -84,3 +84,16 @@
 @media(max-width:1050px){.workspace-content{padding-inline:26px}.workspace-topbar{padding-inline:26px}.banner-art{width:180px}.welcome-banner{padding-inline:30px}}
 @media(max-width:760px){.workspace-sidebar{transform:translateX(-100%);transition:transform .22s ease;box-shadow:12px 0 35px #15254a1a}.workspace-sidebar.is-open{transform:translateX(0)}.sidebar-close{display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:8px;color:#758198;background:#f4f6fa;font-size:20px}.workspace-scrim.is-visible{position:fixed;z-index:70;inset:0;display:block;border:0;background:#13213d66}.workspace-main{width:100%;margin-left:0}.workspace-topbar{min-height:60px;padding-inline:17px}.sidebar-open{display:grid;place-items:center;width:34px;height:34px;border:1px solid #e7ebf2;border-radius:8px;color:#53617a;background:#fff;font-size:17px}.topbar-crumb{flex:1}.workspace-content{padding:25px 17px 35px}.page-heading{align-items:flex-start;flex-direction:column;gap:10px;margin-bottom:20px}.page-heading h1{font-size:22px}.welcome-banner{min-height:230px;padding:26px 22px}.welcome-banner h2{font-size:23px}.banner-art{width:120px;transform:scale(.78);transform-origin:center right;margin-right:-14px}.learning-path{align-items:stretch;flex-direction:column;gap:8px}.path-step{grid-template-columns:28px 40px 1fr;column-gap:8px}.path-number{grid-column:1;grid-row:1/3}.path-icon{grid-column:2;grid-row:1/3;margin:0}.path-step b,.path-step small{grid-column:3}.path-arrow{display:none}.library-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.workspace-footer{padding:14px 17px}.workspace-footer span{display:none}.topbar-role{display:none}}
 @media(max-width:420px){.topbar-user-name{max-width:95px}.welcome-banner{padding:22px 18px}.banner-art{width:90px;opacity:.75}.welcome-banner p{max-width:230px}.section-title-row{align-items:flex-start}.section-title-row h2{font-size:13px}}
+
+/* Firestore-driven student catalog */
+.student-level-grid,.student-material-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.student-level-card,.student-material-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:18px;border:1px solid #e8edf4;border-radius:13px;background:#fff;transition:.18s ease}
+.student-level-card:hover,.student-material-card:hover{border-color:#c8d5fb;transform:translateY(-2px);box-shadow:0 10px 25px #233d7510}
+.student-level-mark{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;color:#315ee8;background:#edf2ff}
+.student-level-card b,.student-material-card h3{margin:0;color:#34435d;font-size:12px}
+.student-level-card small,.student-material-card small{color:#929daf;font-size:9px}
+.student-level-arrow{margin-top:5px;color:#315ee8;font-size:10px;font-weight:700}
+.student-material-card p{min-height:30px;margin:0;color:#8793a7;font-size:10px;line-height:1.6}
+.student-material-kind{padding:5px 7px;border-radius:5px;color:#315ee8;background:#edf2ff;font-size:8px;font-weight:800;letter-spacing:.5px}
+@media(max-width:760px){.student-level-grid,.student-material-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.student-level-grid,.student-material-grid{grid-template-columns:1fr}}
